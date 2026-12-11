@@ -1,0 +1,284 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Libello — responsive.css
+   Satu sistem layout untuk semua ukuran layar:
+     • HP            (≤ 575px)     drawer menu, 1 kolom, input 16px (anti-zoom iOS)
+     • HP besar/iPad portrait (576–991px)  drawer menu, konten penuh
+     • iPad landscape / laptop kecil (992–1199px)  sidebar tetap, ramping
+     • MacBook / Windows (≥ 1200px) sidebar tetap, konten dibatasi lebar nyaman
+   Dimuat SETELAH <style> bawaan header agar bisa menimpa.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+    --sb-w: clamp(220px, 17vw, 268px);   /* lebar sidebar desktop */
+    --pad-x: clamp(14px, 2.4vw, 28px);   /* padding konten fluid */
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+}
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-width: 0; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+
+/* ── KERANGKA: sidebar + konten ─────────────────────────────────────────── */
+.app-wrap  { width: 100%; }
+.app-shell { display: flex; align-items: flex-start; width: 100%; min-height: 100vh; min-height: 100dvh; }
+
+.app-shell > .sidebar {
+    flex: 0 0 var(--sb-w);
+    width: var(--sb-w);
+    position: sticky; top: 0;
+    height: 100vh; height: 100dvh;
+    min-height: 0;
+    overflow-y: auto; overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding-left: var(--safe-l);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(205,191,152,.45) transparent;
+    z-index: 1040;
+}
+.app-shell > .konten {
+    flex: 1 1 0;
+    min-width: 0;                  /* kunci: konten boleh menyusut, tidak mendorong halaman */
+    min-height: 100vh; min-height: 100dvh;
+}
+.konten-inner {
+    width: 100%;
+    max-width: 1600px;             /* layar 1920px+ tidak melebar berlebihan */
+    margin-inline: auto;
+    padding: clamp(16px, 2.2vw, 28px) var(--pad-x) !important;
+    padding-right: calc(var(--pad-x) + var(--safe-r)) !important;
+}
+
+/* Tombol menu & backdrop (tersembunyi di desktop) */
+.nav-toggle, .sb-close { display: none; }
+.sb-backdrop { display: none; }
+
+/* ── TOP BAR ────────────────────────────────────────────────────────────── */
+.top-bar {
+    position: sticky; top: 0; z-index: 1030;
+    gap: 12px; min-width: 0;
+    padding-top: calc(12px + var(--safe-t)) !important;
+    padding-left: var(--pad-x) !important;
+    padding-right: calc(var(--pad-x) + var(--safe-r)) !important;
+}
+.top-bar h4 {
+    min-width: 0; flex: 1 1 auto;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.top-bar .top-user, .top-bar .top-right { flex: 0 0 auto; }
+.top-bar .top-user { white-space: nowrap; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; }
+
+.nav-toggle {
+    flex: 0 0 auto; align-items: center; justify-content: center;
+    width: 42px; height: 42px; margin-left: -4px;
+    border: 1.5px solid var(--coklat-light, #CDBF98); border-radius: 12px;
+    background: rgba(255,255,255,.6); color: var(--coklat-main, #5E233C);
+    cursor: pointer; padding: 0; transition: background .15s, transform .15s;
+}
+.nav-toggle:hover  { background: #fff; }
+.nav-toggle:active { transform: scale(.94); }
+.nav-toggle:focus-visible, .sb-close:focus-visible { outline: 3px solid rgba(136,105,69,.45); outline-offset: 2px; }
+.nav-toggle .bars, .nav-toggle .bars::before, .nav-toggle .bars::after {
+    display: block; width: 20px; height: 2.5px; border-radius: 2px; background: currentColor;
+    transition: transform .25s, opacity .2s;
+}
+.nav-toggle .bars { position: relative; }
+.nav-toggle .bars::before, .nav-toggle .bars::after { content: ""; position: absolute; left: 0; }
+.nav-toggle .bars::before { top: -6.5px; }
+.nav-toggle .bars::after  { top: 6.5px; }
+
+/* ── KONTEN UMUM: cegah apa pun mendorong halaman melebar ───────────────── */
+.konten-inner > *, .konten-inner .card, .konten-inner .row > * { min-width: 0; }
+.konten-inner img, .konten-inner video, .konten-inner canvas { max-width: 100%; }
+.konten-inner pre, .konten-inner code { white-space: pre-wrap; word-break: break-word; }
+.konten-inner .card-body, .konten-inner .card-header { overflow-wrap: anywhere; }
+.konten-inner h1, .konten-inner h2, .konten-inner h3 { overflow-wrap: anywhere; }
+
+/* Tabel selalu bisa di-scroll horizontal di dalam pembungkusnya (dibuat otomatis oleh responsive.js) */
+.table-responsive, .rs-table-wrap {
+    width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+}
+.rs-table-wrap > table { margin-bottom: 0; }
+.rs-table-wrap > table th, .rs-table-wrap > table td { vertical-align: middle; }
+
+/* Rak buku: kolom grid boleh menyusut (penyebab utama rak meluber) */
+.shelf-row-grid, .row-grid { min-width: 0; }
+.shelf-row-grid > *, .row-grid > * { min-width: 0; }
+.shelf-row-grid.two-col, .row-grid.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shelf-surface { max-width: 100%; }
+
+/* Modal & dropdown tidak keluar layar */
+.modal-dialog { max-width: min(var(--bs-modal-width, 500px), calc(100vw - 1.5rem)); }
+.modal-dialog.modal-lg { --bs-modal-width: 800px; }
+.modal-dialog.modal-xl { --bs-modal-width: 1140px; }
+.modal-body { overflow-wrap: anywhere; }
+.dropdown-menu { max-width: calc(100vw - 1rem); }
+
+/* Footer */
+.site-footer {
+    padding-left: var(--pad-x) !important; padding-right: var(--pad-x) !important;
+    padding-bottom: calc(16px + var(--safe-b)) !important;
+    overflow-wrap: anywhere;
+}
+.site-footer .quote { font-size: clamp(.95rem, 2.6vw, 1.15rem); }
+
+/* ═══ ≥ 1200px : desktop lebar ═══════════════════════════════════════════ */
+@media (min-width: 1200px) {
+    .top-bar h4 { font-size: 1.25rem; }
+}
+
+/* ═══ ≤ 1199px : laptop kecil / iPad landscape ═══════════════════════════ */
+@media (max-width: 1199.98px) {
+    .sidebar .list-group-item { font-size: .85rem; padding: 9px 12px; }
+    .sidebar-brand { padding-left: 12px; padding-right: 12px; }
+}
+
+/* ═══ ≤ 991px : iPad portrait & HP → sidebar jadi drawer ════════════════ */
+@media (max-width: 991.98px) {
+    .nav-toggle { display: inline-flex; }
+
+    .app-shell { display: block; }
+    .app-shell > .sidebar {
+        position: fixed; top: 0; left: 0; bottom: 0;
+        width: min(300px, 84vw); height: 100vh; height: 100dvh;
+        transform: translateX(-102%);
+        transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s linear .3s;
+        visibility: hidden;
+        box-shadow: none;
+        padding-top: var(--safe-t);
+        padding-bottom: calc(16px + var(--safe-b));
+    }
+    body.sb-open .app-shell > .sidebar {
+        transform: none; visibility: visible;
+        transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s;
+        box-shadow: 8px 0 36px rgba(30,8,18,.5);
+    }
+    .sidebar .list-group-item { font-size: .95rem; padding: 12px 16px; }  /* target sentuh lebih besar */
+
+    .sb-backdrop {
+        display: block; position: fixed; inset: 0; z-index: 1035;
+        background: rgba(30,8,18,.55); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+        opacity: 0; pointer-events: none; transition: opacity .3s;
+    }
+    body.sb-open .sb-backdrop { opacity: 1; pointer-events: auto; }
+    body.sb-open { overflow: hidden; }
+
+    .sb-close {
+        display: inline-flex; align-items: center; justify-content: center;
+        margin-left: auto; width: 36px; height: 36px; flex: 0 0 auto;
+        border: 1px solid rgba(205,191,152,.4); border-radius: 10px;
+        background: rgba(255,255,255,.08); color: #F4EFE0; font-size: 1.1rem; line-height: 1; cursor: pointer;
+    }
+    .sb-close:hover { background: rgba(255,255,255,.18); }
+
+    .app-shell > .konten { width: 100%; }
+}
+
+/* ═══ ≤ 767px : tablet kecil & HP ════════════════════════════════════════ */
+@media (max-width: 767.98px) {
+    .top-bar h4 { font-size: 1.02rem; }
+    .top-bar .top-right { gap: 10px; }
+
+    /* Form: 16px mencegah iOS zoom otomatis saat fokus */
+    .form-control, .form-select, input.form-control, textarea.form-control { font-size: 16px; min-height: 44px; }
+    textarea.form-control { min-height: 88px; }
+    .btn { min-height: 40px; }
+    .btn-sm { min-height: 34px; }
+
+    .konten-inner .card-body { padding: 14px; }
+    .konten-inner h2 { font-size: 1.45rem; }
+    .konten-inner h3 { font-size: 1.25rem; }
+    .table { font-size: .88rem; }
+    .table > :not(caption) > * > * { padding: .55rem .6rem; }
+
+    .two-col, .shelf-row-grid.two-col, .row-grid.two-col,
+    .konten-inner .shelf-row-grid.two-col, .konten-inner .two-col { grid-template-columns: minmax(0, 1fr); }
+
+    /* tombol-tombol aksi di baris header halaman turun rapi */
+    .konten-inner .d-flex.justify-content-between { flex-wrap: wrap; gap: 8px; }
+}
+
+/* ═══ ≤ 575px : HP ═══════════════════════════════════════════════════════ */
+@media (max-width: 575.98px) {
+    .top-bar .top-user .hi-word { display: none; }
+    .top-bar .top-user { max-width: 28vw; }
+    .modal-dialog { margin: .6rem; }
+    .pagination { flex-wrap: wrap; }
+    .btn-group { flex-wrap: wrap; }
+    .konten-inner .row { --bs-gutter-x: 1rem; }
+    .site-footer { font-size: .78rem; }
+}
+
+/* HP sangat kecil (iPhone SE / 360px) */
+@media (max-width: 380px) {
+    .top-bar .top-user { display: none; }   /* avatar & lonceng sudah cukup */
+    .top-bar h4 { font-size: .95rem; }
+}
+
+/* Mode landscape HP: top bar & drawer lebih pendek */
+@media (max-height: 480px) and (orientation: landscape) {
+    .top-bar { position: static; }
+    .sidebar .list-group-item { padding-top: 8px; padding-bottom: 8px; }
+}
+
+/* Perangkat sentuh: hilangkan efek hover yang "menempel" */
+@media (hover: none) {
+    .sidebar .list-group-item:hover { padding-left: inherit; }
+    .btn-coklat:hover, .btn-primary:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-shell > .sidebar, .sb-backdrop, .nav-toggle .bars, .nav-toggle .bars::before, .nav-toggle .bars::after { transition: none !important; }
+}
+
+/* Cetak: tanpa sidebar */
+@media print {
+    .app-shell > .sidebar, .nav-toggle, .sb-backdrop, .top-bar { display: none !important; }
+    .app-shell { display: block; }
+    .konten-inner { max-width: none; padding: 0 !important; }
+}
+
+/* ═══ Perbaikan komponen halaman-halaman tertentu ═══════════════════════════ */
+
+/* Bar pencarian + filter (buku, anggota, dst.) → turun ke baris baru di layar sempit */
+.konten-inner .search-bar { flex-wrap: wrap; min-width: 0; }
+.konten-inner .search-bar > * { min-width: 0; }
+.konten-inner .search-bar input { flex: 1 1 160px; }
+.konten-inner .search-bar select { flex: 1 1 140px; max-width: 100%; }
+.konten-inner .page-actions { min-width: 0; }
+.konten-inner .page-actions > * { max-width: 100%; }
+
+/* Kartu statistik dashboard (admin & user) */
+.konten-inner .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.konten-inner .stat-card { min-width: 0; }
+.konten-inner .stat-card > div:not(.stat-icon) { min-width: 0; }
+.konten-inner .stat-lbl { overflow-wrap: normal; word-break: normal; }
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .konten-inner .stat-grid { gap: 12px; }
+    .konten-inner .stat-card { padding: 14px !important; gap: 10px; }
+    .konten-inner .stat-icon { font-size: 1.55rem; padding: 8px; flex: 0 0 auto; }
+    .konten-inner .stat-lbl  { font-size: .68rem; letter-spacing: .25px; }
+}
+@media (max-width: 991.98px) { .konten-inner .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) {
+    .konten-inner .stat-grid { gap: 10px; }
+    .konten-inner .stat-card { padding: 12px !important; gap: 10px; }
+    .konten-inner .stat-icon { font-size: 1.4rem; padding: 8px; flex: 0 0 auto; }
+    .konten-inner .stat-num  { font-size: 1.35rem; }
+    .konten-inner .stat-lbl  { font-size: .66rem; letter-spacing: .2px; }
+}
+
+/* Tabel: jangan pecah teks per huruf; beri lebar minimum agar wrapper bisa di-scroll */
+.konten-inner table, .konten-inner table * { overflow-wrap: normal; word-break: normal; }
+.konten-inner table td, .konten-inner table th { overflow-wrap: break-word; }
+@media (max-width: 767.98px) {
+    .table-responsive > table, .rs-table-wrap > table { min-width: 640px; }
+    .table-responsive > table.table-sm, .rs-table-wrap > table.table-sm { min-width: 520px; }
+}
+
+/* Grid kartu buku: 2 kolom di HP supaya tidak terlalu panjang */
+@media (max-width: 575.98px) {
+    .konten-inner .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .konten-inner .book-cover { height: 140px; }
+}

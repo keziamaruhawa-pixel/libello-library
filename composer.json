@@ -1,0 +1,9 @@
+{
+    "name": "libello/library-management",
+    "description": "Libello Library Management System",
+    "require": {
+        "php": "^8.3",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*"
+    }
+}
