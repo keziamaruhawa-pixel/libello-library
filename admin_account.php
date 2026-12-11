@@ -2,6 +2,9 @@
 require_once 'includes/auth_admin.php';
 require_once 'db.php';
 
+header('Location: index_admin.php');
+exit;
+
 $judul_halaman = 'My Account';
 $menu = 'account';
 $msg = ''; $type = 'success';
