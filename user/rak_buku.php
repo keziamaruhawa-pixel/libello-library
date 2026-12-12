@@ -155,14 +155,27 @@ require_once '../includes/header_user.php';
 .sr-go:hover{background:var(--wd);transform:translateY(-1px)}
 .book.search-highlight{outline:3px solid #f7d060;box-shadow:0 0 0 4px rgba(247,208,96,.6),0 -10px 24px rgba(0,0,0,.38)!important;transform:translateY(-15px) scale(1.07)!important;z-index:25!important}
 
-.sbar{display:flex;gap:14px;padding:12px 20px;background:rgba(134,35,59,.08);border-radius:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
-.si{font-size:.85rem;color:var(--tm)}.si strong{color:var(--wd)}
-.legend{display:flex;gap:14px;align-items:center;font-size:.78rem;color:var(--tm);margin-bottom:14px;flex-wrap:wrap}
-.leg-item{display:flex;align-items:center;gap:5px}
+.sbar{display:flex;gap:10px;padding:10px 16px;background:rgba(134,35,59,.08);border-radius:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.si{font-size:.85rem;color:var(--tm);padding:5px 12px;border-radius:20px;cursor:pointer;transition:.18s;border:1px solid transparent;user-select:none}.si strong{color:var(--wd)}
+.si:hover{background:rgba(255,255,255,.65);border-color:#d7c9a6}
+.si.active{background:#ffffff;border-color:#61263f;box-shadow:0 2px 8px rgba(62,22,39,.12);font-weight:700}
+
+.legend{display:flex;gap:8px;align-items:center;font-size:.78rem;color:var(--tm);margin-bottom:14px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;cursor:pointer;transition:.18s;border:1px solid transparent;user-select:none}
+.leg-item:hover{background:rgba(255,255,255,.7);border-color:#d7c9a6}
+.leg-item.active{background:#ffffff;border-color:#61263f;box-shadow:0 2px 8px rgba(62,22,39,.12);font-weight:700}
 .leg-dot{width:12px;height:12px;border-radius:3px;box-shadow:1px 0 3px rgba(0,0,0,.18)}
 .leg-dot.tersedia{background:#d2bfc8}
 .leg-dot.dipinjam{background:#b69ba7;opacity:.45;filter:grayscale(.8)}
 .leg-dot.rusak{background:#c76276;opacity:.8}
+
+.filter-status-bar{display:none;align-items:center;justify-content:space-between;gap:10px;background:#faf5e6;border:1.5px solid #d7c9a6;border-radius:10px;padding:8px 14px;margin-bottom:14px;font-size:.82rem;color:var(--wd)}
+.filter-status-bar.show{display:flex}
+.filter-reset-btn{border:0;background:var(--wm);color:#ffffff;font-size:.75rem;font-weight:700;padding:4px 12px;border-radius:14px;cursor:pointer}
+.filter-reset-btn:hover{background:var(--wd)}
+
+.bookcase.filter-on .book:not(.filter-match){opacity:.18!important;filter:grayscale(.85)!important;transform:none!important}
+.bookcase.filter-on .book.filter-match{opacity:1!important;filter:none!important;box-shadow:0 0 0 2px #efe6c4,0 6px 16px rgba(0,0,0,.35)}
 
 /* Buku dilaporkan rusak (pending) */
 .book.dilaporkan-rusak{opacity:.6;filter:sepia(.6) hue-rotate(-10deg) brightness(.85);cursor:pointer}
@@ -341,18 +354,23 @@ require_once '../includes/header_user.php';
 
 <div class="bw">
   <div class="sbar">
-    <div class="si">Total Books: <strong><?= $totalBooks ?></strong></div>
-    <div class="si">Available: <strong style="color:#646b51"><?= $totalTersedia ?></strong></div>
-    <div class="si">Borrowed: <strong style="color:#ad3651"><?= $totalDipinjam ?></strong></div>
+    <div class="si active" data-filter="all" onclick="toggleShelfFilter('all')">Total Books: <strong><?= $totalBooks ?></strong></div>
+    <div class="si" data-filter="available" onclick="toggleShelfFilter('available')">Available: <strong style="color:#646b51"><?= $totalTersedia ?></strong></div>
+    <div class="si" data-filter="borrowed" onclick="toggleShelfFilter('borrowed')">Borrowed: <strong style="color:#ad3651"><?= $totalDipinjam ?></strong></div>
   </div>
 
   <div class="legend">
-    <div class="leg-item"><div class="leg-dot tersedia"></div> Available</div>
-    <div class="leg-item"><div class="leg-dot dipinjam"></div> Currently Borrowed</div>
-    <div class="leg-item"><div class="leg-dot rusak"></div> Reported Damaged</div>
-    <div class="leg-item"><span class="book-seen" style="position:static;transform:none">✓</span> Already read</div>
-    <div class="leg-item"><span class="book-seen pinjam" style="position:static;transform:none">&bull;</span> Previously borrowed</div>
-    <span style="color:#c7b0ba">· Click a book to open it & read the synopsis</span>
+    <div class="leg-item" data-filter="available" onclick="toggleShelfFilter('available')"><div class="leg-dot tersedia"></div> Available</div>
+    <div class="leg-item" data-filter="borrowed" onclick="toggleShelfFilter('borrowed')"><div class="leg-dot dipinjam"></div> Currently Borrowed</div>
+    <div class="leg-item" data-filter="damaged" onclick="toggleShelfFilter('damaged')"><div class="leg-dot rusak"></div> Reported Damaged</div>
+    <div class="leg-item" data-filter="read" onclick="toggleShelfFilter('read')"><span class="book-seen" style="position:static;transform:none">✓</span> Already read</div>
+    <div class="leg-item" data-filter="previously" onclick="toggleShelfFilter('previously')"><span class="book-seen pinjam" style="position:static;transform:none">&bull;</span> Previously borrowed</div>
+    <span style="color:#c7b0ba">· Click a filter above or click a book to open it</span>
+  </div>
+
+  <div class="filter-status-bar" id="filterStatusBar">
+    <span id="filterStatusText"></span>
+    <button type="button" class="filter-reset-btn" onclick="resetShelfFilter()">Show All Books</button>
   </div>
 
   <?php include __DIR__ . '/../includes/shelf_search.php'; ?>
@@ -480,11 +498,73 @@ require_once '../includes/header_user.php';
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const starStr = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
 
+// ── FILTER RAK BERDASARKAN TOMBOL STATISTIK & LEGENDA ──
+let activeShelfFilter = 'all';
+
+function toggleShelfFilter(type) {
+  if (type === 'all' || activeShelfFilter === type) {
+    resetShelfFilter();
+    return;
+  }
+  activeShelfFilter = type;
+
+  document.querySelectorAll('.si, .leg-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.filter === type);
+  });
+
+  const bookcase = document.querySelector('.bookcase');
+  const books = Array.from(document.querySelectorAll('.bookcase .book'));
+  bookcase.classList.add('filter-on');
+
+  let matchCount = 0;
+  books.forEach(el => {
+    let matched = false;
+    if (type === 'available') {
+      matched = el.dataset.tersedia === '1';
+    } else if (type === 'borrowed') {
+      matched = el.dataset.tersedia !== '1';
+    } else if (type === 'damaged') {
+      matched = el.dataset.rusak === '1';
+    } else if (type === 'read') {
+      matched = el.dataset.sudahBaca === '1';
+    } else if (type === 'previously') {
+      matched = el.dataset.pernah === '1';
+    }
+    el.classList.toggle('filter-match', matched);
+    if (matched) matchCount++;
+  });
+
+  const labels = {
+    available: 'Available Books',
+    borrowed: 'Currently Borrowed Books',
+    damaged: 'Reported Damaged Books',
+    read: 'Already Read Books',
+    previously: 'Previously Borrowed Books'
+  };
+
+  const bar = document.getElementById('filterStatusBar');
+  document.getElementById('filterStatusText').innerHTML =
+    `Showing <strong>${matchCount}</strong> ${labels[type] || 'books'}`;
+  bar.classList.add('show');
+}
+
+function resetShelfFilter() {
+  activeShelfFilter = 'all';
+  document.querySelectorAll('.si, .leg-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.filter === 'all');
+  });
+  const bookcase = document.querySelector('.bookcase');
+  if (bookcase) bookcase.classList.remove('filter-on');
+  document.querySelectorAll('.book.filter-match').forEach(el => el.classList.remove('filter-match'));
+  document.getElementById('filterStatusBar').classList.remove('show');
+}
+
 // ── SEARCH BOOK & SHELF LOCATOR ──
 function searchBookshelf() {
   const input = document.getElementById('shelfSearchInput');
   const clearBtn = document.getElementById('shelfSearchClear');
   const panel = document.getElementById('searchResultsPanel');
+  if (!input || !clearBtn || !panel) return;
   const q = input.value.trim().toLowerCase();
 
   document.querySelectorAll('.book.search-highlight').forEach(b => b.classList.remove('search-highlight'));
@@ -555,7 +635,8 @@ function locateBookOnShelf(bukuId) {
 }
 
 function clearBookshelfSearch() {
-  document.getElementById('shelfSearchInput').value = '';
+  const input = document.getElementById('shelfSearchInput');
+  if (input) input.value = '';
   searchBookshelf();
 }
 
