@@ -134,7 +134,7 @@ $totalDipinjam = $totalBooks - $totalTersedia;
 
 require_once '../includes/header_user.php';
 ?>
-<link href="[https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap](https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap)" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 <style>
 :root{--wd:#3e1627;--wm:#61263f;--ws:#876844;--sbg:#efe6c4;--td:#311120;--tm:#61263f;--sh:rgba(62,22,39,.35);}
 .bw{padding:0 0 40px}
@@ -340,17 +340,6 @@ require_once '../includes/header_user.php';
 <?php endif; ?>
 
 <div class="bw">
-  <!-- SEARCH BOOK & SHELF LOCATOR -->
-  <div class="shelf-search-box">
-    <div class="shelf-search-row">
-      <input type="text" id="shelfSearchInput" class="shelf-search-input"
-             placeholder="Search book title, author, or category to find its shelf location..."
-             oninput="searchBookshelf()">
-      <button type="button" id="shelfSearchClear" class="shelf-search-clear" onclick="clearBookshelfSearch()">Reset</button>
-    </div>
-    <div class="search-results-panel" id="searchResultsPanel"></div>
-  </div>
-
   <div class="sbar">
     <div class="si">Total Books: <strong><?= $totalBooks ?></strong></div>
     <div class="si">Available: <strong style="color:#646b51"><?= $totalTersedia ?></strong></div>
