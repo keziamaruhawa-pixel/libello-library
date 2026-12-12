@@ -89,12 +89,12 @@ require_once 'includes/header_admin.php';
 .shelf-plank-bottom{height:14px;background:linear-gradient(180deg,#a0835a,#795c3d);border-radius:0 0 4px 4px;margin-bottom:4px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
 
 /*
- * FIX BUKU KEBALIK:
- * - .db-book TIDAK lagi pakai rotate(180deg) di level container
- * - Container normal (berdiri tegak, flex-end = buku berdiri di rak)
- * - Hanya .db-book-title yang pakai writing-mode + rotate agar teks
- *   terbaca vertikal dari bawah ke atas
- * - Cover image jadi tidak ikut terbalik
+- FIX BUKU KEBALIK:
+- - .db-book TIDAK lagi pakai rotate(180deg) di level container
+- - Container normal (berdiri tegak, flex-end = buku berdiri di rak)
+- - Hanya .db-book-title yang pakai writing-mode + rotate agar teks
+-   terbaca vertikal dari bawah ke atas
+- - Cover image jadi tidak ikut terbalik
  */
 .db-book{
   display:flex;
@@ -247,7 +247,7 @@ for ($i = 0; $i < 4; $i++) {
         $rankClass = $i === 0 ? 'rank-1' : ($i === 1 ? 'rank-2' : ($i === 2 ? 'rank-3' : 'rank-other'));
         $bgColor = $pastelColors[$b['id'] % count($pastelColors)];
       ?>
-      <div class="gramedia-book-item" onclick="openGramediaModal(<?= $b['id'] ?>, '<?= htmlspecialchars($b['title'],ENT_QUOTES) ?>', '<?= htmlspecialchars($b['author']??'',ENT_QUOTES) ?>', '<?= $cover ?>', <?= $b['total_borrowed'] ?>)">
+      <div class="gramedia-book-item" onclick="openGramediaModal(<?= (int)$b['id'] ?>, <?= htmlspecialchars(json_encode($b['title']), ENT_QUOTES, 'UTF-8') ?>, <?= htmlspecialchars(json_encode($b['author'] ?? ''), ENT_QUOTES, 'UTF-8') ?>, <?= htmlspecialchars(json_encode($cover), ENT_QUOTES, 'UTF-8') ?>, <?= (int)$b['total_borrowed'] ?>)">
         <div class="gramedia-book-cover">
           <div class="gramedia-rank <?= $rankClass ?>"><?= $i+1 ?></div>
           <?php if ($cover): ?>
@@ -286,10 +286,10 @@ for ($i = 0; $i < 4; $i++) {
   $r2a = array_slice($row2,0,$mid2); $r2b = array_slice($row2,$mid2);
 
   /**
-   * FIX BUKU KEBALIK:
-   * - Hapus writing-mode & rotate dari div utama .db-book
-   * - Pindahkan writing-mode:vertical-rl + rotate(180deg) ke dalam <span> judul saja
-   * - Sehingga cover image tetap normal, hanya teks yang vertikal
+- FIX BUKU KEBALIK:
+- - Hapus writing-mode & rotate dari div utama .db-book
+- - Pindahkan writing-mode:vertical-rl + rotate(180deg) ke dalam <span> judul saja
+- - Sehingga cover image tetap normal, hanya teks yang vertikal
    */
   function renderDbBook($b, $colors, $heights) {
       $color = $colors[$b['id'] % count($colors)];
