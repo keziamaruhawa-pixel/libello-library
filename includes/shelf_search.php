@@ -15,6 +15,7 @@
 .ssx-bar:focus-within{border-color:#61263f;box-shadow:0 0 0 3px rgba(97,38,63,.14)}
 .ssx-bar svg{flex:0 0 auto;color:#876844}
 .ssx-bar input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:.95rem;color:#311120;padding:8px 0}
+.ssx-bar input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .ssx-clear{border:0;background:#f0e8ec;color:#61263f;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.8rem;line-height:1;display:none}
 .ssx-clear.show{display:block}
 .ssx-clear:hover{background:#e2d4db}
